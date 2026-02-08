@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ApplyFlow-API")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ca96734726e907374b3a57f2c464f05989350d18")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ebf8777864c9d76332b0a9af6d771ca08fabb394")]
 [assembly: System.Reflection.AssemblyProductAttribute("ApplyFlow-API")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ApplyFlow-API")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
