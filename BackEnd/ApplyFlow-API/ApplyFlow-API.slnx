@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="../ApplyFlow-Infrastructure/ApplyFlow-Infrastructure.csproj" />
+  <Project Path="ApplyFlow-API.csproj" />
+</Solution>
