@@ -51,6 +51,7 @@ export default function AddApplicationDialog({ open, onClose }) {
             type="date"
             fullWidth
             required
+            InputLabelProps={{ shrink: true }}
           />
 
           <TextField label="Application Source" select fullWidth required>
