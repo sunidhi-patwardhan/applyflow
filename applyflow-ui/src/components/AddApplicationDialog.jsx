@@ -41,9 +41,9 @@ export default function AddApplicationDialog({ open, onClose }) {
           />
 
           <TextField label="Role" select fullWidth required>
-            <MenuItem value="Frontend Engineer">Frontend Engineer</MenuItem>
-            <MenuItem value="Backend Engineer">Backend Engineer</MenuItem>
-            <MenuItem value="Full Stack Engineer">Full Stack Engineer</MenuItem>
+            <MenuItem value="Frontend Engineer">Frontend Developer</MenuItem>
+            <MenuItem value="Backend Engineer">Backend Developer</MenuItem>
+            <MenuItem value="Full Stack Engineer">Full Stack Developer</MenuItem>
           </TextField>
 
           <TextField
