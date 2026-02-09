@@ -33,7 +33,6 @@ export default function AddApplicationDialog({ open, onClose }) {
 
       <DialogContent>
         <Stack spacing={2} mt={1}>
-          {/* Company Name */}
           <TextField
             label="Company Name"
             placeholder="e.g. Google"
@@ -41,40 +40,20 @@ export default function AddApplicationDialog({ open, onClose }) {
             required
           />
 
-          {/* Role */}
-          <TextField
-            label="Role"
-            select
-            fullWidth
-            required
-          >
-            <MenuItem value="Frontend Engineer">
-              Frontend Engineer
-            </MenuItem>
-            <MenuItem value="Backend Engineer">
-              Backend Engineer
-            </MenuItem>
-            <MenuItem value="Full Stack Engineer">
-              Full Stack Engineer
-            </MenuItem>
+          <TextField label="Role" select fullWidth required>
+            <MenuItem value="Frontend Engineer">Frontend Engineer</MenuItem>
+            <MenuItem value="Backend Engineer">Backend Engineer</MenuItem>
+            <MenuItem value="Full Stack Engineer">Full Stack Engineer</MenuItem>
           </TextField>
 
-          {/* Date of Application */}
           <TextField
             label="Date of Application"
             type="date"
             fullWidth
             required
-            InputLabelProps={{ shrink: true }}
           />
 
-          {/* Application Source */}
-          <TextField
-            label="Application Source"
-            select
-            fullWidth
-            required
-          >
+          <TextField label="Application Source" select fullWidth required>
             {SOURCE_OPTIONS.map((source) => (
               <MenuItem key={source} value={source}>
                 {source}
@@ -82,7 +61,6 @@ export default function AddApplicationDialog({ open, onClose }) {
             ))}
           </TextField>
 
-          {/* Job Link */}
           <TextField
             label="Job Link"
             placeholder="https://company.com/jobs/123"
@@ -90,7 +68,6 @@ export default function AddApplicationDialog({ open, onClose }) {
             required
           />
 
-          {/* Status */}
           <TextField
             label="Status"
             select
@@ -105,7 +82,6 @@ export default function AddApplicationDialog({ open, onClose }) {
             ))}
           </TextField>
 
-          {/* Notes */}
           <TextField
             label="Notes"
             placeholder="Optional notes or follow-up reminders"
@@ -120,9 +96,7 @@ export default function AddApplicationDialog({ open, onClose }) {
         <Button onClick={onClose} color="inherit">
           Cancel
         </Button>
-        <Button variant="contained">
-          Save Application
-        </Button>
+        <Button variant="contained">Save Application</Button>
       </DialogActions>
     </Dialog>
   );
