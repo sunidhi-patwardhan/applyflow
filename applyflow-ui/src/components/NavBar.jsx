@@ -13,7 +13,7 @@ import {
   MenuItem,
   Stack,
 } from "@mui/material";
-import AdbIcon from "@mui/icons-material/Adb";
+import WorkIcon from "@mui/icons-material/Work";
 
 const pages = ["Home", "About", "Contact"];
 const settings = ["Profile", "Dashboard", "Logout"];
@@ -34,11 +34,15 @@ function NavBar() {
       <Container maxWidth="xl">
         <Toolbar
           disableGutters
-          sx={{ display: "flex", justifyContent: "space-between", position: "static", top: 0
-           }}
+          sx={{
+            display: "flex",
+            justifyContent: "space-between",
+            position: "static",
+            top: 0,
+          }}
         >
           <Stack direction="row" alignItems="center" spacing={1}>
-            <AdbIcon sx={{ display: { xs: "none", md: "flex" }, mr: 1 }} />
+            <WorkIcon sx={{ display: { xs: "none", md: "flex" }, mr: 1 }} />
             <Typography
               variant="h6"
               noWrap
@@ -53,7 +57,7 @@ function NavBar() {
                 textDecoration: "none",
               }}
             >
-              LOGO
+              APPLYFLOW
             </Typography>
           </Stack>
 

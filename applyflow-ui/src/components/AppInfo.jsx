@@ -5,7 +5,6 @@ import {
   Stack,
   Table,
   TableContainer,
-  Typography,
   Paper,
   TableHead,
   TableRow,
@@ -19,11 +18,10 @@ export default function AppInfo() {
     <Stack sx={{ width: "100%", px: 4, py: 4 }}>
       <Stack
         direction="row"
-        justifyContent="space-between"
+        justifyContent="right"
         alignItems="center"
         sx={{ mb: 4 }}
       >
-        <Typography variant="h4">ApplyFlow</Typography>
         <Button variant="contained" onClick={() => setOpen(true)}>
           + Add Application
         </Button>

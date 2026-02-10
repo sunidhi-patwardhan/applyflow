@@ -1,33 +1,18 @@
-import * as React from "react";
 import {
   AppBar,
   Box,
   Toolbar,
-  IconButton,
   Typography,
-  Menu,
   Container,
-  Avatar,
   Button,
-  Tooltip,
-  MenuItem,
   Stack,
 } from "@mui/material";
-import AdbIcon from "@mui/icons-material/Adb";
+import WorkIcon from "@mui/icons-material/Work";
+import { Link } from "react-router-dom";
 
-const pages = ["Login", "Sign up"];
+const pages = ["Sign In", "Sign Up"];
 
 function HomeNavbar() {
-  const [anchorElUser, setAnchorElUser] = React.useState(null);
-
-  const handleOpenUserMenu = (event) => {
-    setAnchorElUser(event.currentTarget);
-  };
-
-  const handleCloseUserMenu = () => {
-    setAnchorElUser(null);
-  };
-
   return (
     <AppBar>
       <Container maxWidth="xl">
@@ -41,7 +26,7 @@ function HomeNavbar() {
           }}
         >
           <Stack direction="row" alignItems="center" spacing={1}>
-            <AdbIcon sx={{ display: { xs: "none", md: "flex" }, mr: 1 }} />
+            <WorkIcon sx={{ display: { xs: "none", md: "flex" }, mr: 1 }} />
             <Typography
               variant="h6"
               noWrap
@@ -56,7 +41,7 @@ function HomeNavbar() {
                 textDecoration: "none",
               }}
             >
-              LOGO
+              APPLYFLOW
             </Typography>
           </Stack>
 
@@ -65,6 +50,8 @@ function HomeNavbar() {
               <Button
                 key={page}
                 sx={{ my: 2, color: "white", display: "flex" }}
+                component={Link}
+                to={page === "Sign In" ? "/signin" : "/signup"}
               >
                 {page}
               </Button>
