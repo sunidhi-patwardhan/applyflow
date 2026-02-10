@@ -1,28 +1,23 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ApplyFlow_API.Models
 {
     public class DashBoard
     {
         public Guid Id { get; set; }
-        [Required]
-        public string  CompanyName { get; set; }
-        public int RoleId { get; set; }
-        [Required]
-        public Role Role { get; set; }
-        [Required]
-        public DateTime ApplyDate { get; set; }
-        public int PortalId { get; set; }
-        [Required]
-        public Portal Portal { get; set; }
-        [Required]
-        public string URL { get; set; }
-        [Required]
-        public Status Status { get; set; }
+        public string CompanyName { get; set; } = null!;
+        public DateOnly ApplyDate { get; set; }
         public string? Notes { get; set; }
-
-
-
+        public string URL { get; set; } = null!;
+        [ForeignKey(nameof(Role))]
+        public int RoleId { get; set; }
+        [ForeignKey(nameof(Portal))]
+        public int PortalId { get; set; }
+        public Role Role { get; set; } = null!;
+        public Portal Portal { get; set; } = null!;
+        
+        public Status Status { get; set; }
     }
 }

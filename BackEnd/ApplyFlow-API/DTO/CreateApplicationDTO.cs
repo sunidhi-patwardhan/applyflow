@@ -1,0 +1,16 @@
+﻿using ApplyFlow_API.Models;
+using System.ComponentModel.DataAnnotations;
+
+namespace ApplyFlow_API.DTO
+{
+    public class CreateApplicationDTO
+    {
+        public string CompanyName { get; set; } = null!;
+        public int RoleId { get; set; }
+        public int PortalId { get; set; }
+        public DateOnly ApplyDate { get; set; }
+        public string URL { get; set; } = null!;
+        public Status Status { get; set; }
+        public string? Notes { get; set; }
+    }
+}
