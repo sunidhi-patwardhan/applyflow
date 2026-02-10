@@ -4,7 +4,7 @@ using System.Text;
 
 namespace ApplyFlow_Infrastructure
 {
-    public class ApplyFlowDBContext:DbContext
+    public class ApplyFlowDBContext
     {
     }
 }
