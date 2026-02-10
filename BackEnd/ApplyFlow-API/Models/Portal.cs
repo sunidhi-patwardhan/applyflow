@@ -2,7 +2,7 @@
 {
     public class Portal
     {
-        public int Id { get; set; }
+        public int PortalId { get; set; }
         public string PortalName { get; set; } = null!;
     }
 }
