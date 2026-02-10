@@ -5,18 +5,21 @@ namespace ApplyFlow_API.Models
 {
     public class DashBoard
     {
+        public Guid Id { get; set; }
         [Required]
         public string  CompanyName { get; set; }
+        public int RoleId { get; set; }
         [Required]
-        public Role Roles { get; set; }
+        public Role Role { get; set; }
         [Required]
-        public DateTime DateOfApplication { get; set; }
+        public DateTime ApplyDate { get; set; }
+        public int PortalId { get; set; }
         [Required]
-        public JobSource ApplicationSource { get; set; }
+        public Portal Portal { get; set; }
         [Required]
-        public string ApplicationURL { get; set; }
+        public string URL { get; set; }
         [Required]
-        public JobStatus Status { get; set; }
+        public Status Status { get; set; }
         public string? Notes { get; set; }
 
 
