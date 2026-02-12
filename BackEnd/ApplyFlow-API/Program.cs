@@ -3,6 +3,8 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+ConfigurationManager configuration = builder.Configuration;
+
 // Add services to the container.
 
 builder.Services.AddControllers();
@@ -15,8 +17,9 @@ builder.Services.AddDbContext<ApplyFlowDBContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
 });
 
-var app = builder.Build();
+builder.Services.AddCors(options => options.AddPolicy("AllowSpecificOrigins", policy => policy.WithOrigins(configuration.GetSection("CORS:AllowedOrigins").Get<string[]>() ?? new string[] {}).AllowAnyHeader().AllowAnyMethod().AllowCredentials().WithExposedHeaders(configuration.GetSection("CORS:ExposedHeaders").Get<string[]>() ?? new string[] { })));
 
+var app = builder.Build();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -25,6 +28,8 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+
+app.UseCors("AllowSpecificOrigins");
 
 app.UseHttpsRedirection();
 
