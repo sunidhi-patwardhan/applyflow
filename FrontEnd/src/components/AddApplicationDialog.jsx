@@ -8,6 +8,7 @@ import {
   MenuItem,
   Stack,
 } from "@mui/material";
+import { usePortals, useRoles } from "../services/queries/queries";
 
 const STATUS_OPTIONS = [
   "Applied",
@@ -18,15 +19,17 @@ const STATUS_OPTIONS = [
   "Withdrawn",
 ];
 
-const SOURCE_OPTIONS = [
-  "LinkedIn",
-  "Referral",
-  "Career Page",
-  "Company Website",
-  "Other",
-];
-
 export default function AddApplicationDialog({ open, onClose }) {
+  const {
+    data: PORTAL_OPTIONS,
+    isLoading: PORTALS_LOADING,
+    error: PORTALS_ERROR,
+  } = usePortals();
+  const {
+    data: ROLE_OPTIONS,
+    isLoading: ROLES_LOADING,
+    error: ROLES_ERROR,
+  } = useRoles();
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
       <DialogTitle>Add Job Application</DialogTitle>
@@ -39,13 +42,12 @@ export default function AddApplicationDialog({ open, onClose }) {
             fullWidth
             required
           />
-
           <TextField label="Role" select fullWidth required>
-            <MenuItem value="Frontend Engineer">Frontend Developer</MenuItem>
-            <MenuItem value="Backend Engineer">Backend Developer</MenuItem>
-            <MenuItem value="Full Stack Engineer">
-              Full Stack Developer
-            </MenuItem>
+            {ROLE_OPTIONS?.map((role) => (
+              <MenuItem key={role.id} value={role.name}>
+                {role.name}
+              </MenuItem>
+            ))}
           </TextField>
 
           <TextField
@@ -55,22 +57,19 @@ export default function AddApplicationDialog({ open, onClose }) {
             required
             InputLabelProps={{ shrink: true }}
           />
-
           <TextField label="Application Source" select fullWidth required>
-            {SOURCE_OPTIONS.map((source) => (
-              <MenuItem key={source} value={source}>
-                {source}
+            {PORTAL_OPTIONS?.map((portal) => (
+              <MenuItem key={portal.id} value={portal.name}>
+                {portal.name}
               </MenuItem>
             ))}
           </TextField>
-
           <TextField
             label="Job Link"
             placeholder="https://company.com/jobs/123"
             fullWidth
             required
           />
-
           <TextField
             label="Status"
             select
@@ -84,7 +83,6 @@ export default function AddApplicationDialog({ open, onClose }) {
               </MenuItem>
             ))}
           </TextField>
-
           <TextField
             label="Notes"
             placeholder="Optional notes or follow-up reminders"
