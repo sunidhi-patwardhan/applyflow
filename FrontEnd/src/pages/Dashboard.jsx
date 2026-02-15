@@ -1,6 +1,6 @@
 import Stack from "@mui/material/Stack";
 import NavBar from "../components/NavBar";
-import AppInfo from "../components/AppInfo";
+import AppGrid from "../components/AppGrid";
 
 export default function Dashboard() {
   return (
@@ -11,7 +11,7 @@ export default function Dashboard() {
       spacing={10}
     >
       <NavBar />
-      <AppInfo />
+      <AppGrid/>
     </Stack>
   );
 }
