@@ -10,7 +10,8 @@ namespace ApplyFlow_API.DTO
         public int PortalId { get; set; }
         public DateOnly ApplyDate { get; set; }
         public string URL { get; set; } = null!;
-        public Status Status { get; set; }
+        public string Status { get; set; }
+        public string SkillSet { get; set; } = null!;
         public string? Notes { get; set; }
     }
 }
