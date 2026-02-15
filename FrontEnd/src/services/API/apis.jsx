@@ -19,3 +19,51 @@ export const getRoles = async () => {
     throw error;
   }
 };
+
+export const getApplications = async () => {
+  try {
+    const response = await httpClient.get("/application/get");
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching applications:", error);
+    throw error;
+  }
+};
+
+export const createApplication = async (applicationData) => {
+  try {
+    const response = await httpClient.post(
+      "/application/create",
+      applicationData,
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error creating application:", error);
+    throw error;
+  }
+};
+
+export const updateApplication = async (applicationId, applicationData) => {
+  try {
+    const response = await httpClient.put(
+      `/application/update/${applicationId}`,
+      applicationData,
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error updating application:", error);
+    throw error;
+  }
+};
+
+export const deleteApplication = async (applicationId) => {
+  try {
+    const response = await httpClient.delete(
+      `/application/delete/${applicationId}`,
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error deleting application:", error);
+    throw error;
+  }
+};
