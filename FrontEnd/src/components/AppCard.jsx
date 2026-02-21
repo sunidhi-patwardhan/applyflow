@@ -1,5 +1,7 @@
 import { Paper, Typography, Stack, Chip, Divider } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
+import DeleteIcon from "@mui/icons-material/Delete";
+import DeleteAppDialog from "./DeleteAppDialog";
 import EditAppDialog from "./EditAppDialog";
 import { useState } from "react";
 
@@ -38,6 +40,7 @@ const formatDate = (d) => {
 
 export default function AppCard({ data }) {
   const [open, setOpen] = useState(false);
+  const [openDelete, setOpenDelete] = useState(false);
   return (
     <Paper
       variant="outlined"
@@ -69,6 +72,17 @@ export default function AppCard({ data }) {
             data={data}
             open={open}
             onClose={() => setOpen(false)}
+          />
+          <DeleteIcon
+            color="error"
+            fontSize="small"
+            sx={{ cursor: "pointer" }}
+            onClick={() => setOpenDelete(true)}
+          />
+          <DeleteAppDialog
+            applicationId={data.id}
+            open={openDelete}
+            onClose={() => setOpenDelete(false)}
           />
         </Stack>
 

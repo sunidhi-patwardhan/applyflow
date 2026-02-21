@@ -45,10 +45,27 @@ export const useCreateApplication = () => {
 
 export const useUpdateApplication = () => {
   const queryClient = useQueryClient();
+
   return useMutation({
-    mutationFn: ({ applicationId, applicationData }) =>
-      updateApplication(applicationId, applicationData),
-    onSuccess: () => {
+    mutationFn: updateApplication,
+
+    onMutate: async ({ id, data }) => {
+      await queryClient.cancelQueries({ queryKey: ["applications"] });
+
+      const previousData = queryClient.getQueryData(["applications"]);
+
+      queryClient.setQueryData(["applications"], (old = []) =>
+        old.map((app) => (app.id === id ? { ...app, ...data } : app)),
+      );
+
+      return { previousData };
+    },
+
+    onError: (err, variables, context) => {
+      queryClient.setQueryData(["applications"], context.previousData);
+    },
+
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["applications"] });
     },
   });
