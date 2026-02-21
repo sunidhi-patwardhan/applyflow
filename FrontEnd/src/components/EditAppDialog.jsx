@@ -42,13 +42,7 @@ const PORTAL_MAP = {
   6: "Other",
 };
 
-const formatDate = (d) => {
-  if (!d) return "";
-  const parsed = new Date(d);
-  return Number.isNaN(parsed.getTime()) ? d : parsed.toLocaleDateString();
-};
-
-export default function EditAppDialog({ data, open, onClose }) {
+export default function EditAppDialog({  data, open, onClose }) {
   const [formData, setFormData] = useState({
     companyName: data.companyName || "",
     roleId: data.roleId || "",
@@ -71,21 +65,13 @@ export default function EditAppDialog({ data, open, onClose }) {
     notes: formData.notes,
   });
 
-  const {
-    data: PORTAL_OPTIONS,
-    isLoading: PORTALS_LOADING,
-    error: PORTALS_ERROR,
-  } = usePortals();
-  const {
-    data: ROLE_OPTIONS,
-    isLoading: ROLES_LOADING,
-    error: ROLES_ERROR,
-  } = useRoles();
-  const { mutate: updateApplication } = useUpdateApplication();
+  const { data: PORTAL_OPTIONS } = usePortals();
+  const { data: ROLE_OPTIONS } = useRoles();
+  const { mutate: updateApplication, isPending } = useUpdateApplication();
 
   const handleSave = () => {
     const applicationData = buildPayload();
-    updateApplication({ id: data.id, ...applicationData });
+    updateApplication({ id: data.id, data: applicationData });
     onClose();
   };
 
@@ -110,7 +96,7 @@ export default function EditAppDialog({ data, open, onClose }) {
             select
             fullWidth
             required
-            value={ROLE_MAP[formData.roleId]}
+            value={formData.roleId}
             onChange={(e) =>
               setFormData({ ...formData, roleId: e.target.value })
             }
@@ -139,7 +125,7 @@ export default function EditAppDialog({ data, open, onClose }) {
             fullWidth
             required
             InputLabelProps={{ shrink: true }}
-            value={formatDate(formData.applyDate)}
+            value={formData.applyDate}
             onChange={(e) =>
               setFormData({ ...formData, applyDate: e.target.value })
             }
@@ -149,7 +135,7 @@ export default function EditAppDialog({ data, open, onClose }) {
             select
             fullWidth
             required
-            value={PORTAL_MAP[formData.portalId]}
+            value={formData.portalId}
             onChange={(e) =>
               setFormData({ ...formData, portalId: e.target.value })
             }
@@ -203,8 +189,8 @@ export default function EditAppDialog({ data, open, onClose }) {
         <Button onClick={onClose} color="inherit">
           Cancel
         </Button>
-        <Button variant="contained" onClick={handleSave}>
-          Save Application
+        <Button variant="contained" onClick={handleSave} disabled={isPending}>
+          {isPending ? "Saving..." : "Save Application"}
         </Button>
       </DialogActions>
     </Dialog>

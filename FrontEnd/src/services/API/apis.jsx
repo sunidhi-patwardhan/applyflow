@@ -43,12 +43,9 @@ export const createApplication = async (applicationData) => {
   }
 };
 
-export const updateApplication = async (applicationId, applicationData) => {
+export const updateApplication = async ({ id, data }) => {
   try {
-    const response = await httpClient.put(
-      `/application/update/${applicationId}`,
-      applicationData,
-    );
+    const response = await httpClient.put(`/application/update?id=${id}`, data);
     return response.data;
   } catch (error) {
     console.error("Error updating application:", error);
@@ -59,7 +56,7 @@ export const updateApplication = async (applicationId, applicationData) => {
 export const deleteApplication = async (applicationId) => {
   try {
     const response = await httpClient.delete(
-      `/application/delete/${applicationId}`,
+      `/application/delete?id=${applicationId}`,
     );
     return response.data;
   } catch (error) {
