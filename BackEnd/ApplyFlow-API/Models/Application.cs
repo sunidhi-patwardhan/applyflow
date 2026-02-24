@@ -15,5 +15,7 @@ namespace ApplyFlow_API.Models
         public int PortalId { get; set; }
         public string SkillSet { get; set; } = null!;
         public string Status { get; set; } = null!;
+        public string UserId { get; set; } = null!;
+        public User User { get; set; } = null!;
     }
 }

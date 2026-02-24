@@ -1,5 +1,5 @@
 ﻿using ApplyFlow_API.Data;
-using ApplyFlow_API.DTO;
+using ApplyFlow_API.DTO.Application;
 using ApplyFlow_API.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
