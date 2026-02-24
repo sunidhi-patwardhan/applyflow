@@ -31,7 +31,7 @@ export default function HomeContent() {
           color="primary"
           sx={{ margin: 2, width: 150 }}
           component={Link}
-          to="/signin"
+          to="/login"
         >
           Get Started
         </Button>

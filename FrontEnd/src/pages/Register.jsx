@@ -1,11 +1,12 @@
 import * as React from "react";
 import Grid from "@mui/material/Grid";
 import Paper from "@mui/material/Paper";
+import { Link as RouterLink } from "react-router-dom";
 import { Avatar, Button, Link, TextField, Typography } from "@mui/material";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import theme from "../utils/theme";
 
-const SignIn = () => {
+const Register = () => {
   const paperStyle = {
     padding: 20,
     width: 500,
@@ -19,13 +20,10 @@ const SignIn = () => {
   };
 
   const handleClick = () => {
+    const firstname = document.querySelector('input[type="text"]').value;
+    const lastname = document.querySelector('input[type="text"]').value;
     const username = document.querySelector('input[type="text"]').value;
     const password = document.querySelector('input[type="password"]').value;
-    if (username === "admin" && password === "admin") {
-      window.location.href = "/dashboard";
-    } else {
-      alert("Invalid username or password.");
-    }
   };
 
   return (
@@ -33,7 +31,7 @@ const SignIn = () => {
       align="center"
       sx={{
         minHeight: "100vh",
-        py: 20,
+        py: 12,
         backgroundColor: theme.palette.background.default,
       }}
     >
@@ -46,8 +44,24 @@ const SignIn = () => {
           <Avatar>
             <LockOutlinedIcon style={{ color: theme.palette.primary.main }} />
           </Avatar>
-          <h2>Sign In</h2>
+          <h2>Register</h2>
         </Grid>
+        <TextField
+          label="Firstname"
+          type="text"
+          placeholder="Enter Your First Name"
+          fullWidth
+          required
+        />
+        <div style={{ padding: 5 }}></div>
+        <TextField
+          label="Lastname"
+          type="text"
+          placeholder="Enter Your Last Name"
+          fullWidth
+          required
+        />
+        <div style={{ padding: 5 }}></div>
         <TextField
           label="Username"
           type="text"
@@ -72,14 +86,18 @@ const SignIn = () => {
             fullWidth
             onClick={handleClick}
           >
-            Sign In
+            Register
           </Button>
         </div>
 
         <Typography p={2}>
-          Don't have an account?
-          <Link href="#" style={{ color: theme.palette.primary.main }}>
-            Sign Up Here.
+          Already have an account?
+          <Link
+            component={RouterLink}
+            to="/login"
+            style={{ color: theme.palette.primary.main }}
+          >
+            login
           </Link>
         </Typography>
       </Paper>
@@ -87,4 +105,4 @@ const SignIn = () => {
   );
 };
 
-export default SignIn;
+export default Register;
