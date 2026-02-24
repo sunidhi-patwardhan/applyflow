@@ -1,4 +1,5 @@
 ﻿using ApplyFlow_API.Models;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -7,17 +8,18 @@ using System.Text;
 
 namespace ApplyFlow_API.Data
 {
-    public class ApplyFlowDBContext:DbContext
-    {
-        public DbSet<Role> Roles => Set<Role>();
-        public DbSet<Portal> Portal => Set<Portal>();
-        public DbSet<Application> Application => Set<Application>();
+    public class ApplyFlowDBContext:IdentityDbContext<User>
+    {       
 
         public ApplyFlowDBContext(DbContextOptions<ApplyFlowDBContext> options) : base(options) 
         {
         }
+        public DbSet<Role> Roles => Set<Role>();
+        public DbSet<Portal> Portal => Set<Portal>();
+        public DbSet<Application> Application => Set<Application>();
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            base.OnModelCreating(modelBuilder);
             modelBuilder.Entity<Role>().HasIndex(r=>r.RoleName).IsUnique();
             modelBuilder.Entity<Portal>().HasIndex(r=>r.PortalName).IsUnique();
             modelBuilder.Entity<Application>().HasIndex(r=> r.RoleId);

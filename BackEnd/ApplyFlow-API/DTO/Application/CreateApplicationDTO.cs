@@ -1,7 +1,7 @@
 ﻿using ApplyFlow_API.Models;
 using System.ComponentModel.DataAnnotations;
 
-namespace ApplyFlow_API.DTO
+namespace ApplyFlow_API.DTO.Application
 {
     public class CreateApplicationDTO
     {

@@ -1,4 +1,4 @@
-﻿namespace ApplyFlow_API.DTO
+﻿namespace ApplyFlow_API.DTO.Application
 {
     public class DropDownDTO
     {

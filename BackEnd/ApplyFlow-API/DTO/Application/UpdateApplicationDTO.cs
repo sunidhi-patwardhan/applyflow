@@ -1,6 +1,6 @@
 ﻿using ApplyFlow_API.Models;
 
-namespace ApplyFlow_API.DTO
+namespace ApplyFlow_API.DTO.Application
 {
     public class UpdateApplicationDTO
     {
