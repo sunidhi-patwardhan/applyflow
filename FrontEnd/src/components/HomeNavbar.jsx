@@ -10,7 +10,7 @@ import {
 import WorkIcon from "@mui/icons-material/Work";
 import { Link } from "react-router-dom";
 
-const pages = ["Sign In", "Sign Up"];
+const pages = ["Register", "Log In"];
 
 function HomeNavbar() {
   return (
@@ -51,7 +51,7 @@ function HomeNavbar() {
                 key={page}
                 sx={{ my: 2, color: "white", display: "flex" }}
                 component={Link}
-                to={page === "Sign In" ? "/signin" : "/signup"}
+                to={page === "Log In" ? "/login" : "/register"}
               >
                 {page}
               </Button>
