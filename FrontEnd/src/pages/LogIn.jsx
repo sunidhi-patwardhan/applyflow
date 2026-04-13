@@ -1,12 +1,20 @@
-import * as React from "react";
+import { useState } from "react";
 import Grid from "@mui/material/Grid";
 import Paper from "@mui/material/Paper";
-import { Link as RouterLink } from "react-router-dom";
+import { Link as RouterLink, useNavigate } from "react-router-dom";
 import { Avatar, Button, Link, TextField, Typography } from "@mui/material";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import theme from "../utils/theme";
+import { useLogin } from "../services/queries/queries";
 
 const LogIn = () => {
+  const navigate = useNavigate();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
+
+  const { mutate: login, isPending } = useLogin();
+
   const paperStyle = {
     padding: 20,
     width: 500,
@@ -19,14 +27,26 @@ const LogIn = () => {
     width: 90,
   };
 
-  const handleClick = () => {
-    const username = document.querySelector('input[type="text"]').value;
-    const password = document.querySelector('input[type="password"]').value;
-    if (username === "admin" && password === "admin") {
-      window.location.href = "/dashboard";
-    } else {
-      alert("Invalid username or password.");
-    }
+  const handleSubmit = (event) => {
+    event.preventDefault();
+
+    if (isPending) return;
+
+    login(
+      { email, password },
+      {
+        onSuccess: (data) => {
+          console.log("FULL RESPONSE:", data);
+          console.log("TOKEN:", data.data?.token);
+
+          localStorage.setItem("authToken", data.data.token);
+          navigate("/dashboard");
+        },
+        onError: () => {
+          setErrorMessage("Invalid email or password.");
+        },
+      },
+    );
   };
 
   return (
@@ -42,7 +62,12 @@ const LogIn = () => {
         <h2>ApplyFlow</h2>
       </Grid>
 
-      <Paper style={paperStyle}>
+      <Paper
+        component="form"
+        onSubmit={handleSubmit}
+        noValidate
+        style={paperStyle}
+      >
         <Grid align="center">
           <Avatar>
             <LockOutlinedIcon style={{ color: theme.palette.primary.main }} />
@@ -50,9 +75,16 @@ const LogIn = () => {
           <h2>Log In</h2>
         </Grid>
         <TextField
-          label="Username"
+          label="Email"
           type="text"
-          placeholder="Enter Your Username"
+          placeholder="Enter Your Email"
+          value={email}
+          onChange={(event) => {
+            setEmail(event.target.value);
+            if (errorMessage) {
+              setErrorMessage("");
+            }
+          }}
           fullWidth
           required
         />
@@ -61,9 +93,21 @@ const LogIn = () => {
           label="Password"
           placeholder="Enter Your Password"
           type="password"
+          value={password}
+          onChange={(event) => {
+            setPassword(event.target.value);
+            if (errorMessage) {
+              setErrorMessage("");
+            }
+          }}
           fullWidth
           required
         />
+        {errorMessage && (
+          <Typography color="error" sx={{ mt: 1 }}>
+            {errorMessage}
+          </Typography>
+        )}
         <div style={{ display: "flex", justifyContent: "center" }}>
           <Button
             style={btnstyle}
@@ -71,7 +115,6 @@ const LogIn = () => {
             color="primary"
             variant="contained"
             fullWidth
-            onClick={handleClick}
           >
             Log In
           </Button>
