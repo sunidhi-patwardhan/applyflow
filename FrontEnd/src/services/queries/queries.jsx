@@ -1,5 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import {
+  loginUser,
+  registerUser,
   getPortals,
   getRoles,
   getApplications,
@@ -8,6 +10,18 @@ import {
   deleteApplication,
 } from "../api/apis";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+
+export const useLogin = () => {
+  return useMutation({
+    mutationFn: loginUser,
+  });
+};
+
+export const useRegister = () => {
+  return useMutation({
+    mutationFn: registerUser,
+  });
+};
 
 export const usePortals = () => {
   return useQuery({

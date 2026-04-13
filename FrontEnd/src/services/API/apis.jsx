@@ -1,5 +1,23 @@
 import { httpClient } from "../httpClient";
 
+export const loginUser = (credentials) => {
+  try {
+    return httpClient.post("/auth/login", credentials);
+  } catch (error) {
+    console.error("Error logging in:", error);
+    throw error;
+  }
+};
+
+export const registerUser = (userData) => {
+  try {
+    return httpClient.post("/auth/register", userData);
+  } catch (error) {
+    console.error("Error registering user:", error);
+    throw error;
+  }
+};
+
 export const getPortals = async () => {
   try {
     const response = await httpClient.get("/dropdown/portal");
