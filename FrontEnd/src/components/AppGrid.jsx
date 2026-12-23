@@ -2,7 +2,7 @@ import { useState } from "react";
 import AddAppDialog from "./AddAppDialog";
 import AppCard from "./AppCard";
 import AppCardSkeleton from "./AppCardSkeleton";
-import { Button, Stack } from "@mui/material";
+import { Button, Stack, TablePagination } from "@mui/material";
 import { useApplications } from "../services/queries/queries";
 
 export default function AppGrid() {
@@ -13,6 +13,9 @@ export default function AppGrid() {
   const { data: applications, isLoading } = useApplications();
 
   const rows = applications || [];
+  // Deleting the last item on a page can leave the page number out of range.
+  const lastPage = Math.max(0, Math.ceil(rows.length / rowsPerPage) - 1);
+  const currentPage = Math.min(page, lastPage);
 
   const handleChangePage = (event, newPage) => {
     setPage(newPage);
@@ -35,13 +38,28 @@ export default function AppGrid() {
         </Button>
         <AddAppDialog open={open} onClose={() => setOpen(false)} />
       </Stack>
-      <Stack direction="row" spacing={2}>
+      <Stack direction="row" useFlexGap flexWrap="wrap" spacing={2}>
         {isLoading
           ? Array.from({ length: 5 }, (_, i) => <AppCardSkeleton key={i} />)
           : rows
-              .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
+              .slice(
+                currentPage * rowsPerPage,
+                currentPage * rowsPerPage + rowsPerPage,
+              )
               .map((app) => <AppCard key={app.id} data={app} />)}
       </Stack>
+      {rows.length > 0 && (
+        <TablePagination
+          component="div"
+          count={rows.length}
+          page={currentPage}
+          onPageChange={handleChangePage}
+          rowsPerPage={rowsPerPage}
+          onRowsPerPageChange={handleChangeRowsPerPage}
+          rowsPerPageOptions={[10, 25, 50]}
+          labelRowsPerPage="Applications per page:"
+        />
+      )}
     </Stack>
   );
 }

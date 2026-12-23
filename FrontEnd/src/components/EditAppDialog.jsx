@@ -1,4 +1,5 @@
 import {
+  Alert,
   Dialog,
   DialogTitle,
   DialogContent,
@@ -14,6 +15,7 @@ import {
   useUpdateApplication,
 } from "../services/queries/queries";
 import { useState } from "react";
+import { getRequestError, validateApplication } from "../utils/applicationForm";
 
 const STATUS_OPTIONS = [
   "Applied",
@@ -53,13 +55,14 @@ export default function EditAppDialog({  data, open, onClose }) {
     skillSet: data.skillSet || "",
     notes: data.notes || "",
   });
+  const [errorMessage, setErrorMessage] = useState("");
 
   const buildPayload = () => ({
     companyName: formData.companyName,
     roleId: Number(formData.roleId),
     portalId: Number(formData.portalId),
     applyDate: formData.applyDate,
-    url: formData.url,
+    url: formData.url.trim(),
     status: formData.status,
     skillSet: formData.skillSet,
     notes: formData.notes,
@@ -69,18 +72,36 @@ export default function EditAppDialog({  data, open, onClose }) {
   const { data: ROLE_OPTIONS } = useRoles();
   const { mutate: updateApplication, isPending } = useUpdateApplication();
 
-  const handleSave = () => {
-    const applicationData = buildPayload();
-    updateApplication({ id: data.id, data: applicationData });
+  const handleClose = () => {
+    if (isPending) return;
+    setErrorMessage("");
     onClose();
   };
 
+  const handleSave = () => {
+    const validationError = validateApplication(formData);
+    setErrorMessage(validationError);
+    if (validationError) return;
+
+    updateApplication(
+      { id: data.id, data: buildPayload() },
+      {
+        onSuccess: onClose,
+        onError: (error) =>
+          setErrorMessage(
+            getRequestError(error, "Could not save the application."),
+          ),
+      },
+    );
+  };
+
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
+    <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth>
       <DialogTitle>Edit Job Application</DialogTitle>
 
       <DialogContent>
         <Stack spacing={2} mt={1}>
+          {errorMessage && <Alert severity="error">{errorMessage}</Alert>}
           <TextField
             label="Company Name"
             placeholder="e.g. Google"
@@ -186,7 +207,7 @@ export default function EditAppDialog({  data, open, onClose }) {
       </DialogContent>
 
       <DialogActions>
-        <Button onClick={onClose} color="inherit">
+        <Button onClick={handleClose} color="inherit" disabled={isPending}>
           Cancel
         </Button>
         <Button variant="contained" onClick={handleSave} disabled={isPending}>

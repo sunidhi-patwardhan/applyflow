@@ -6,6 +6,7 @@ import { Avatar, Button, Link, TextField, Typography } from "@mui/material";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import theme from "../utils/theme";
 import { useLogin } from "../services/queries/queries";
+import { getRequestError } from "../utils/applicationForm";
 
 const LogIn = () => {
   const navigate = useNavigate();
@@ -36,14 +37,15 @@ const LogIn = () => {
       { email, password },
       {
         onSuccess: (data) => {
-          console.log("FULL RESPONSE:", data);
-          console.log("TOKEN:", data.data?.token);
-
           localStorage.setItem("authToken", data.data.token);
           navigate("/dashboard");
         },
-        onError: () => {
-          setErrorMessage("Invalid email or password.");
+        onError: (error) => {
+          setErrorMessage(
+            error.response?.status === 401
+              ? "Invalid email or password."
+              : getRequestError(error, "Unable to log in. Please try again."),
+          );
         },
       },
     );
