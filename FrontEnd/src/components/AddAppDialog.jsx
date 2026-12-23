@@ -1,4 +1,5 @@
 import {
+  Alert,
   Dialog,
   DialogTitle,
   DialogContent,
@@ -14,6 +15,7 @@ import {
   useCreateApplication,
 } from "../services/queries/queries";
 import { useState } from "react";
+import { getRequestError, validateApplication } from "../utils/applicationForm";
 
 const STATUS_OPTIONS = [
   "Applied",
@@ -24,24 +26,27 @@ const STATUS_OPTIONS = [
   "Withdrawn",
 ];
 
+const EMPTY_FORM = {
+  companyName: "",
+  roleId: "",
+  portalId: "",
+  applyDate: "",
+  url: "",
+  status: "Applied",
+  skillSet: "",
+  notes: "",
+};
+
 export default function AddAppDialog({ open, onClose }) {
-  const [formData, setFormData] = useState({
-    companyName: "",
-    roleId: "",
-    portalId: "",
-    applyDate: "",
-    url: "",
-    status: "Applied",
-    skillSet: "",
-    notes: "",
-  });
+  const [formData, setFormData] = useState(EMPTY_FORM);
+  const [errorMessage, setErrorMessage] = useState("");
 
   const buildPayload = () => ({
     companyName: formData.companyName,
     roleId: Number(formData.roleId),
     portalId: Number(formData.portalId),
     applyDate: formData.applyDate,
-    url: formData.url,
+    url: formData.url.trim(),
     status: formData.status,
     skillSet: formData.skillSet,
     notes: formData.notes,
@@ -59,20 +64,38 @@ export default function AddAppDialog({ open, onClose }) {
     error: ROLES_ERROR,
   } = useRoles();
 
-  const { mutate: createApplication } = useCreateApplication();
+  const { mutate: createApplication, isPending } = useCreateApplication();
 
-  const handleSave = () => {
-    const applicationData = buildPayload();
-    createApplication(applicationData);
+  const handleClose = () => {
+    if (isPending) return;
+    setErrorMessage("");
     onClose();
   };
 
+  const handleSave = () => {
+    const validationError = validateApplication(formData);
+    setErrorMessage(validationError);
+    if (validationError) return;
+
+    createApplication(buildPayload(), {
+      onSuccess: () => {
+        setFormData(EMPTY_FORM);
+        onClose();
+      },
+      onError: (error) =>
+        setErrorMessage(
+          getRequestError(error, "Could not save the application."),
+        ),
+    });
+  };
+
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
+    <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth>
       <DialogTitle>Add Job Application</DialogTitle>
 
       <DialogContent>
         <Stack spacing={2} mt={1}>
+          {errorMessage && <Alert severity="error">{errorMessage}</Alert>}
           <TextField
             label="Company Name"
             placeholder="e.g. Google"
@@ -178,11 +201,11 @@ export default function AddAppDialog({ open, onClose }) {
       </DialogContent>
 
       <DialogActions>
-        <Button onClick={onClose} color="inherit">
+        <Button onClick={handleClose} color="inherit" disabled={isPending}>
           Cancel
         </Button>
-        <Button variant="contained" onClick={handleSave}>
-          Save Application
+        <Button variant="contained" onClick={handleSave} disabled={isPending}>
+          {isPending ? "Saving..." : "Save Application"}
         </Button>
       </DialogActions>
     </Dialog>

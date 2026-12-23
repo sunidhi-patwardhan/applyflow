@@ -14,12 +14,16 @@ import {
   Stack,
 } from "@mui/material";
 import WorkIcon from "@mui/icons-material/Work";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../utils/AuthContext";
 
 const pages = ["Home", "About", "Contact"];
 const settings = ["Profile", "Dashboard", "Logout"];
 
 function NavBar() {
   const [anchorElUser, setAnchorElUser] = React.useState(null);
+  const navigate = useNavigate();
+  const { logout } = useAuth();
 
   const handleOpenUserMenu = (event) => {
     setAnchorElUser(event.currentTarget);
@@ -27,6 +31,12 @@ function NavBar() {
 
   const handleCloseUserMenu = () => {
     setAnchorElUser(null);
+  };
+
+  const handleSettingClick = (setting) => {
+    handleCloseUserMenu();
+    if (setting === "Logout") logout();
+    if (setting === "Dashboard") navigate("/dashboard");
   };
 
   return (
@@ -94,7 +104,10 @@ function NavBar() {
               onClose={handleCloseUserMenu}
             >
               {settings.map((setting) => (
-                <MenuItem key={setting} onClick={handleCloseUserMenu}>
+                <MenuItem
+                  key={setting}
+                  onClick={() => handleSettingClick(setting)}
+                >
                   <Typography sx={{ textAlign: "center" }}>
                     {setting}
                   </Typography>

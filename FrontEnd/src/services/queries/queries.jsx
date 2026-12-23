@@ -8,7 +8,7 @@ import {
   createApplication,
   updateApplication,
   deleteApplication,
-} from "../api/apis";
+} from "../API/apis";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useLogin = () => {
