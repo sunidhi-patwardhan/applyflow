@@ -47,7 +47,7 @@ namespace ApplyFlow_API.Controllers
                 Notes = create.Notes,
                 UserId = userId!
             };
-            _context.Application.AddAsync(application);
+            _context.Application.Add(application);
             await _context.SaveChangesAsync();
             return Ok(application);
 
