@@ -16,11 +16,15 @@ namespace ApplyFlow_API.Controllers
     {
         private readonly UserManager<User> _userManager;
         private readonly IConfiguration _configuration;
+        private readonly IWebHostEnvironment _environment;
+        private readonly ILogger<AuthController> _logger;
 
-        public AuthController(UserManager<User> user, IConfiguration configuration)
+        public AuthController(UserManager<User> user, IConfiguration configuration, IWebHostEnvironment environment, ILogger<AuthController> logger)
         {
             _userManager = user;
             _configuration = configuration;
+            _environment = environment;
+            _logger = logger;
         }
 
         [HttpPost("register")]
@@ -30,13 +34,19 @@ namespace ApplyFlow_API.Controllers
             {
                 FirstName = register.FirstName,
                 LastName = register.LastName,
-                UserName = register.FirstName,
+                UserName = register.Email,
                 Email = register.Email,
 
             };
             var result = await _userManager.CreateAsync(user, register.Password);
-            if (!result.Succeeded)           
-                return BadRequest(result.Errors);
+            if (!result.Succeeded)
+            {
+                // The email is also the username, so a duplicate is reported twice. Keep only the email error.
+                var errors = result.Errors
+                    .Where(e => e.Code != nameof(IdentityErrorDescriber.DuplicateUserName))
+                    .Select(e => e.Description);
+                return BadRequest(new { message = string.Join(" ", errors) });
+            }
 
             return Ok("User registered successfully");
             
@@ -47,10 +57,10 @@ namespace ApplyFlow_API.Controllers
         {
             var user = await _userManager.FindByEmailAsync(login.Email);
             if (user == null)
-                return Unauthorized("User not registered");
+                return Unauthorized("Invalid email or password.");
             var validPassword = await _userManager.CheckPasswordAsync(user, login.Password);
             if (!validPassword)
-                return Unauthorized("Password doesn't match");
+                return Unauthorized("Invalid email or password.");
             var token = GenerateJwtToken(user);
             return Ok(new { token });
 
@@ -60,10 +70,17 @@ namespace ApplyFlow_API.Controllers
         public async Task<IActionResult> ForgotPassword (ForgetPasswordDTO forget)
         {
             var user = await _userManager.FindByEmailAsync(forget.Email);
-            if (user == null)
-                return Ok();
-            var token = await _userManager.GeneratePasswordResetTokenAsync(user);
-            return Ok(new { token });
+            if (user != null)
+            {
+                var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+
+                // TODO: email the token to the user. It must never be returned in the response.
+                if (_environment.IsDevelopment())
+                    _logger.LogInformation("Development only - password reset token for user {UserId}: {Token}", user.Id, token);
+            }
+
+            // Same response either way, so callers cannot tell which emails are registered.
+            return Ok(new { message = "If that email is registered, password reset instructions will be sent." });
         }
 
         [HttpPost("reset-password")]

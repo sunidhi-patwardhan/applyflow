@@ -11,6 +11,11 @@ var builder = WebApplication.CreateBuilder(args);
 
 ConfigurationManager configuration = builder.Configuration;
 
+// Never commit this key. Use user-secrets locally and the Jwt__Key environment variable elsewhere.
+var jwtKey = configuration["Jwt:Key"];
+if (string.IsNullOrWhiteSpace(jwtKey) || Encoding.UTF8.GetByteCount(jwtKey) < 32)
+    throw new InvalidOperationException("Jwt:Key must be set to at least 32 bytes. For local development run: dotnet user-secrets set \"Jwt:Key\" \"<random value>\"");
+
 // Add services to the container.
 
 builder.Services.AddControllers();
@@ -21,7 +26,7 @@ builder.Services.AddDbContext<ApplyFlowDBContext>(options =>
 {
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
 });
-builder.Services.AddIdentity<User, IdentityRole>().AddEntityFrameworkStores<ApplyFlowDBContext>().AddDefaultTokenProviders();
+builder.Services.AddIdentity<User, IdentityRole>(options => options.User.RequireUniqueEmail = true).AddEntityFrameworkStores<ApplyFlowDBContext>().AddDefaultTokenProviders();
 builder.Services.AddAuthentication(options =>
 {
     options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -36,7 +41,7 @@ builder.Services.AddAuthentication(options =>
             ValidateAudience = false,
             ValidateIssuerSigningKey = true,
             ValidateLifetime = true,
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!))
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
 
         };
     });
