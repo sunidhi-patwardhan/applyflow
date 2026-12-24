@@ -7,7 +7,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Security.Claims;
-using static Azure.Core.HttpHeader;
 
 namespace ApplyFlow_API.Controllers
 {
@@ -16,6 +15,7 @@ namespace ApplyFlow_API.Controllers
     [Route("api/application")]
     public class ApplicationController : ControllerBase
     {
+        private const string UnknownRoleOrPortal = "Choose a role and a source from the list.";
         private readonly ApplyFlowDBContext _context;
         public ApplicationController(ApplyFlowDBContext context)
         {
@@ -33,6 +33,9 @@ namespace ApplyFlow_API.Controllers
         [HttpPost("create")]
         public async Task<IActionResult> CreateApplication(CreateApplicationDTO create)
         {
+            if (!await RoleAndPortalExist(create))
+                return BadRequest(new { message = UnknownRoleOrPortal });
+
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             var application = new Application
             {
@@ -62,6 +65,8 @@ namespace ApplyFlow_API.Controllers
             var application = await _context.Application.FirstOrDefaultAsync(u => u.Id == id && u.UserId == userId);
             if (application == null)
                 return NotFound();
+            if (!await RoleAndPortalExist(update))
+                return BadRequest(new { message = UnknownRoleOrPortal });
 
             application.CompanyName = update.CompanyName;
             application.ApplyDate = update.ApplyDate;
@@ -91,5 +96,9 @@ namespace ApplyFlow_API.Controllers
             return NoContent();
            
         }
+
+        private async Task<bool> RoleAndPortalExist(CreateApplicationDTO application) =>
+            await _context.Roles.AnyAsync(r => r.RoleId == application.RoleId)
+            && await _context.Portal.AnyAsync(p => p.PortalId == application.PortalId);
     }
 }

@@ -1,30 +1,30 @@
 ﻿using ApplyFlow_API.DTO.Auth;
 using ApplyFlow_API.Models;
+using ApplyFlow_API.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Identity.Client;
-using Microsoft.IdentityModel.Tokens;
-using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
-using System.Text;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace ApplyFlow_API.Controllers
 {
     [ApiController]
     [Route("api/auth")]
+    [EnableRateLimiting("sensitive")]
     public class AuthController : ControllerBase
     {
         private readonly UserManager<User> _userManager;
         private readonly IConfiguration _configuration;
-        private readonly IWebHostEnvironment _environment;
-        private readonly ILogger<AuthController> _logger;
+        private readonly SignInManager<User> _signInManager;
+        private readonly TokenService _tokens;
+        private readonly EmailService _email;
 
-        public AuthController(UserManager<User> user, IConfiguration configuration, IWebHostEnvironment environment, ILogger<AuthController> logger)
+        public AuthController(UserManager<User> user, SignInManager<User> signInManager, IConfiguration configuration, TokenService tokens, EmailService email)
         {
             _userManager = user;
             _configuration = configuration;
-            _environment = environment;
-            _logger = logger;
+            _signInManager = signInManager;
+            _tokens = tokens;
+            _email = email;
         }
 
         [HttpPost("register")]
@@ -56,13 +56,13 @@ namespace ApplyFlow_API.Controllers
         public async Task <IActionResult> Login (LoginDTO login)
         {
             var user = await _userManager.FindByEmailAsync(login.Email);
-            if (user == null)
-                return Unauthorized("Invalid email or password.");
-            var validPassword = await _userManager.CheckPasswordAsync(user, login.Password);
-            if (!validPassword)
-                return Unauthorized("Invalid email or password.");
-            var token = GenerateJwtToken(user);
-            return Ok(new { token });
+            var valid = user != null
+                && (await _signInManager.CheckPasswordSignInAsync(user, login.Password, lockoutOnFailure: true)).Succeeded;
+
+            // Same message for an unknown email, a wrong password and a locked account, so callers cannot tell which emails are registered.
+            if (!valid)
+                return Unauthorized(new { message = "Invalid email or password. After 5 wrong tries, wait 5 minutes before trying again." });
+            return Ok(new { token = _tokens.Create(user!) });
 
         }
 
@@ -74,9 +74,11 @@ namespace ApplyFlow_API.Controllers
             {
                 var token = await _userManager.GeneratePasswordResetTokenAsync(user);
 
-                // TODO: email the token to the user. It must never be returned in the response.
-                if (_environment.IsDevelopment())
-                    _logger.LogInformation("Development only - password reset token for user {UserId}: {Token}", user.Id, token);
+                // The link must never be returned in the response.
+                // The values follow '#', so browsers never send them to a server or write them to access logs.
+                var link = $"{_configuration["CORS:AllowedOrigins:0"]}/reset-password#email={Uri.EscapeDataString(user.Email!)}&token={Uri.EscapeDataString(token)}";
+                // Not awaited: waiting for the mail server would show callers which emails are registered.
+                _ = _email.SendPasswordResetAsync(user.Email!, link);
             }
 
             // Same response either way, so callers cannot tell which emails are registered.
@@ -88,36 +90,19 @@ namespace ApplyFlow_API.Controllers
         {
             var user = await _userManager.FindByEmailAsync(reset.Email);
 
+            // Same message for an unknown email and a bad token, so callers cannot tell which emails are registered.
+            const string invalidLink = "This reset link is invalid or has expired. Please request a new one.";
             if (user == null)
-                return BadRequest("User doesn't exist");
+                return BadRequest(new { message = invalidLink });
 
             var result = await _userManager.ResetPasswordAsync(user, reset.Token, reset.NewPassword);
             if (!result.Succeeded)
-                return BadRequest(result.Errors);
-            return Ok("Password has been reset!!");
-        }
-
-
-
-        private string GenerateJwtToken(User user)
-        {
-            var claims = new[]
             {
-                //claim is  piece of identity information about the user.
-                new Claim(ClaimTypes.NameIdentifier, user.Id),
-                new Claim(ClaimTypes.Email, user.Email!),
-                new Claim(ClaimTypes.Name, user.UserName!)
-
-            };
-
-            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]!));
-            var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256); 
-            //HMAC: Hash Based Message Authentication Code
-
-            var token = new JwtSecurityToken(claims: claims, expires: DateTime.UtcNow.AddHours(2), signingCredentials: creds);
-
-            return new JwtSecurityTokenHandler().WriteToken(token);
-
+                var errors = result.Errors
+                    .Select(e => e.Code == nameof(IdentityErrorDescriber.InvalidToken) ? invalidLink : e.Description);
+                return BadRequest(new { message = string.Join(" ", errors) });
+            }
+            return Ok("Password has been reset!!");
         }
 
     }

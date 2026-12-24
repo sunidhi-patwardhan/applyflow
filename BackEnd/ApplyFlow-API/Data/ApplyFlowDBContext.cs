@@ -14,16 +14,17 @@ namespace ApplyFlow_API.Data
         public ApplyFlowDBContext(DbContextOptions<ApplyFlowDBContext> options) : base(options) 
         {
         }
-        public DbSet<Role> Roles => Set<Role>();
+        public new DbSet<Role> Roles => Set<Role>();
         public DbSet<Portal> Portal => Set<Portal>();
         public DbSet<Application> Application => Set<Application>();
+        public DbSet<Feedback> Feedback => Set<Feedback>();
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
             modelBuilder.Entity<Role>().HasIndex(r=>r.RoleName).IsUnique();
             modelBuilder.Entity<Portal>().HasIndex(r=>r.PortalName).IsUnique();
-            modelBuilder.Entity<Application>().HasIndex(r=> r.RoleId);
-            modelBuilder.Entity<Application>().HasIndex(r=> r.PortalId);
+            modelBuilder.Entity<Application>().HasOne<Role>().WithMany().HasForeignKey(a => a.RoleId).OnDelete(DeleteBehavior.Restrict);
+            modelBuilder.Entity<Application>().HasOne<Portal>().WithMany().HasForeignKey(a => a.PortalId).OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<Role>().HasData(
                 new Role { RoleId = 1, RoleName = "Backend Developer" },
