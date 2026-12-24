@@ -1,17 +1,14 @@
-import Stack from "@mui/material/Stack";
+import { Container } from "@mui/material";
 import NavBar from "../components/NavBar";
 import AppGrid from "../components/AppGrid";
 
 export default function Dashboard() {
   return (
-    <Stack
-      direction="column"
-      justifyContent="space-between"
-      sx={{ width: "100%" }}
-      spacing={10}
-    >
+    <>
       <NavBar />
-      <AppGrid/>
-    </Stack>
+      <Container component="main" maxWidth="xl" sx={{ py: 4 }}>
+        <AppGrid />
+      </Container>
+    </>
   );
 }

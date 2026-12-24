@@ -1,17 +1,17 @@
-import HomeNavbar from "../components/HomeNavbar";
+import NavBar from "../components/NavBar";
 import HomeContent from "../components/HomeContent";
-import { Stack } from "@mui/material";
+
+const SECTIONS = [
+  { href: "#features", label: "Features" },
+  { href: "#how-it-works", label: "How it works" },
+  { href: "#faq", label: "FAQ" },
+];
 
 export default function Home() {
   return (
-    <Stack
-      direction="column"
-      alignItems="center"
-      spacing={20}
-      sx={{ overflow: "hidden" }}
-    >
-      <HomeNavbar />
+    <>
+      <NavBar links={SECTIONS} />
       <HomeContent />
-    </Stack>
+    </>
   );
 }

@@ -11,7 +11,12 @@ import { useState } from "react";
 import { useDeleteApplication } from "../services/queries/queries";
 import { getRequestError } from "../utils/applicationForm";
 
-export default function DeleteAppDialog({ open, onClose, applicationId }) {
+export default function DeleteAppDialog({
+  application,
+  open,
+  onClose,
+  onDeleted,
+}) {
   const { mutate: deleteApplication, isPending } = useDeleteApplication();
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -23,8 +28,8 @@ export default function DeleteAppDialog({ open, onClose, applicationId }) {
 
   const handleDelete = () => {
     setErrorMessage("");
-    deleteApplication(applicationId, {
-      onSuccess: onClose,
+    deleteApplication(application.id, {
+      onSuccess: onDeleted,
       onError: (error) =>
         setErrorMessage(
           getRequestError(error, "Could not delete the application."),
@@ -34,10 +39,11 @@ export default function DeleteAppDialog({ open, onClose, applicationId }) {
 
   return (
     <Dialog open={open} onClose={handleClose}>
-      <DialogTitle>Confirm Deletion</DialogTitle>
+      <DialogTitle>Delete application?</DialogTitle>
       <DialogContent>
         <Typography>
-          Are you sure you want to delete this application?
+          Your application to <strong>{application?.companyName}</strong> will be
+          permanently deleted.
         </Typography>
         {errorMessage && (
           <Alert severity="error" sx={{ mt: 2 }}>
@@ -52,10 +58,10 @@ export default function DeleteAppDialog({ open, onClose, applicationId }) {
         <Button
           variant="contained"
           color="error"
-          disabled={isPending}
+          loading={isPending}
           onClick={handleDelete}
         >
-          {isPending ? "Deleting..." : "Delete"}
+          Delete
         </Button>
       </DialogActions>
     </Dialog>

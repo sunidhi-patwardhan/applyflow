@@ -8,7 +8,7 @@ const REQUIRED_FIELDS = {
   status: "Status",
 };
 
-const isHttpUrl = (value) => {
+export const isHttpUrl = (value) => {
   try {
     return ["http:", "https:"].includes(new URL(value).protocol);
   } catch {
@@ -16,17 +16,18 @@ const isHttpUrl = (value) => {
   }
 };
 
-// Returns a message describing the first problem, or "" when the form is valid.
+// Returns a message per invalid field, or {} when the form is valid.
 export const validateApplication = (formData) => {
-  const missing = Object.keys(REQUIRED_FIELDS)
-    .filter((field) => !String(formData[field] ?? "").trim())
-    .map((field) => REQUIRED_FIELDS[field]);
-
-  if (missing.length > 0) return `Please fill in: ${missing.join(", ")}.`;
-  if (!isHttpUrl(formData.url.trim())) {
-    return "Job Link must be a full web address starting with http:// or https://.";
+  const errors = {};
+  for (const [field, label] of Object.entries(REQUIRED_FIELDS)) {
+    if (!String(formData[field] ?? "").trim()) {
+      errors[field] = `${label} is required.`;
+    }
   }
-  return "";
+  if (!errors.url && !isHttpUrl(formData.url.trim())) {
+    errors.url = "Enter a full link starting with http:// or https://.";
+  }
+  return errors;
 };
 
 export const getRequestError = (error, fallback) => {

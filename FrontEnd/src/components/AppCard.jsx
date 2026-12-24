@@ -1,123 +1,190 @@
-import { Paper, Typography, Stack, Chip, Divider } from "@mui/material";
-import EditIcon from "@mui/icons-material/Edit";
-import DeleteIcon from "@mui/icons-material/Delete";
-import DeleteAppDialog from "./DeleteAppDialog";
-import EditAppDialog from "./EditAppDialog";
+import {
+  Box,
+  Button,
+  IconButton,
+  Menu,
+  MenuItem,
+  Paper,
+  Stack,
+  Tooltip,
+  Typography,
+} from "@mui/material";
+import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
+import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import { useState } from "react";
+import StatusMark from "./StatusMark";
+import { STATUS_OPTIONS } from "../utils/applications";
 
-const statusColor = {
-  Applied: "default",
-  HR: "info",
-  Technical: "warning",
-  Offer: "success",
-  Rejected: "error",
-  Withdrawn: "secondary",
-};
+const formatDate = (date) =>
+  // The time part keeps the date local; a bare date is read as UTC.
+  new Date(`${date}T00:00`).toLocaleDateString(undefined, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
 
-const ROLE_MAP = {
-  1: "Backend Developer",
-  2: "Frontend Developer",
-  3: "Full Stack Developer",
-  4: "Software Architect",
-  5: "Technical Lead",
-  6: "Project Manager",
-};
+function StatusMenu({ data, onStatusChange }) {
+  const [anchorEl, setAnchorEl] = useState(null);
 
-const PORTAL_MAP = {
-  1: "LinkedIn",
-  2: "Indeed",
-  3: "Naukri",
-  4: "Company Website",
-  5: "Referral",
-  6: "Other",
-};
+  return (
+    <>
+      <Button
+        size="small"
+        variant="outlined"
+        color="inherit"
+        startIcon={<StatusMark status={data.status} />}
+        endIcon={<ExpandMoreIcon />}
+        aria-haspopup="menu"
+        aria-label={`Status: ${data.status}. Change status`}
+        onClick={(event) => setAnchorEl(event.currentTarget)}
+        sx={{ borderColor: "divider", borderRadius: 1 }}
+      >
+        {data.status}
+      </Button>
+      <Menu
+        anchorEl={anchorEl}
+        open={Boolean(anchorEl)}
+        onClose={() => setAnchorEl(null)}
+      >
+        {STATUS_OPTIONS.map((status) => (
+          <MenuItem
+            key={status}
+            selected={status === data.status}
+            onClick={() => {
+              setAnchorEl(null);
+              onStatusChange(data, status);
+            }}
+          >
+            <StatusMark status={status} sx={{ mr: 1.5 }} />
+            {status}
+          </MenuItem>
+        ))}
+      </Menu>
+    </>
+  );
+}
 
-const formatDate = (d) => {
-  if (!d) return "";
-  const parsed = new Date(d);
-  return Number.isNaN(parsed.getTime()) ? d : parsed.toLocaleDateString();
-};
-
-export default function AppCard({ data }) {
-  const [open, setOpen] = useState(false);
-  const [openDelete, setOpenDelete] = useState(false);
+export default function AppCard({
+  data,
+  roleName,
+  portalName,
+  onEdit,
+  onDelete,
+  onStatusChange,
+  ...paperProps
+}) {
   return (
     <Paper
       variant="outlined"
+      {...paperProps}
       sx={{
-        p: 2,
-        height: "100%",
-        "&:hover": { bgcolor: "grey.50" },
+        p: 2.5,
+        display: "flex",
+        flexDirection: "column",
+        gap: 1.5,
+        minWidth: 0,
+        transition: "border-color 150ms",
+        "&:hover": { borderColor: "text.secondary" },
       }}
     >
-      <Stack spacing={1}>
-        <Stack direction="row" justifyContent="space-between" spacing={2}>
-          <Stack spacing={0.5}>
-            <Typography fontWeight={600}>{data.companyName}</Typography>
+      <Stack direction="row" spacing={1.5} alignItems="flex-start">
+        <Box sx={{ minWidth: 0, flexGrow: 1 }}>
+          <Typography component="h3" variant="h6" fontSize="1.25rem" noWrap>
+            {data.companyName}
+          </Typography>
+          <Typography variant="body2" noWrap>
+            {roleName}
+          </Typography>
+        </Box>
+        {data.status === "Offer" && (
+          <Box
+            aria-hidden
+            sx={{
+              px: 1,
+              border: 2,
+              borderRadius: 0.5,
+              color: "success.main",
+              fontWeight: 600,
+              transform: "rotate(-6deg)",
+            }}
+          >
+            Offer
+          </Box>
+        )}
+      </Stack>
 
-            <Typography>{ROLE_MAP[data.roleId]}</Typography>
-          </Stack>
-          <Chip
-            label={data.status}
-            size="small"
-            color={statusColor[data.status]}
-          />
-          <EditIcon
-            color="action"
-            fontSize="small"
-            sx={{ cursor: "pointer" }}
-            onClick={() => setOpen(true)}
-          />
-          <EditAppDialog
-            data={data}
-            open={open}
-            onClose={() => setOpen(false)}
-          />
-          <DeleteIcon
-            color="error"
-            fontSize="small"
-            sx={{ cursor: "pointer" }}
-            onClick={() => setOpenDelete(true)}
-          />
-          <DeleteAppDialog
-            applicationId={data.id}
-            open={openDelete}
-            onClose={() => setOpenDelete(false)}
-          />
-        </Stack>
-
-        <Typography variant="body2" color="text.secondary">
-          {data.roleName}
-        </Typography>
-
-        <Typography variant="caption" color="text.secondary">
+      {data.skillSet && (
+        <Typography variant="body2" sx={{ overflowWrap: "anywhere" }}>
           {data.skillSet}
         </Typography>
+      )}
 
-        <Typography variant="caption" color="text.secondary">
-          {data.url ? (
-            <a href={data.url} target="_blank" rel="noopener noreferrer">
-              {data.url.length > 30 ? `${data.url.slice(0, 30)}...` : data.url}
-            </a>
-          ) : (
-            "N/A"
-          )}
+      {data.notes && (
+        <Typography
+          variant="body2"
+          color="text.secondary"
+          sx={{
+            display: "-webkit-box",
+            WebkitLineClamp: 3,
+            WebkitBoxOrient: "vertical",
+            overflow: "hidden",
+            overflowWrap: "anywhere",
+          }}
+        >
+          {data.notes}
         </Typography>
+      )}
 
-        <Divider />
+      <Typography
+        variant="body2"
+        color="text.secondary"
+        sx={{ mt: "auto", pt: 1.5, borderTop: "1px dashed", borderColor: "divider" }}
+      >
+        Applied{" "}
+        <Box component="span" fontFamily="fontFamilyMono" fontSize="0.8rem">
+          {formatDate(data.applyDate)}
+        </Box>
+        {portalName && ` via ${portalName}`}
+      </Typography>
 
-        <Typography variant="caption" color="text.secondary">
-          Source: {PORTAL_MAP[data.portalId]}
-        </Typography>
-
-        <Typography variant="caption" color="text.secondary">
-          Applied Date: {formatDate(data.applyDate)}
-        </Typography>
-        <Divider />
-
-        <Typography variant="caption" color="text.secondary">
-          Notes: {data.notes || "N/A"}
-        </Typography>
+      <Stack
+        direction="row"
+        flexWrap="wrap"
+        alignItems="center"
+        justifyContent="space-between"
+        gap={0.5}
+      >
+        <StatusMenu data={data} onStatusChange={onStatusChange} />
+        <Stack direction="row">
+          <Tooltip title="View job">
+            <IconButton
+              href={data.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`View job at ${data.companyName} (opens in a new tab)`}
+            >
+              <OpenInNewIcon fontSize="small" />
+            </IconButton>
+          </Tooltip>
+          <Tooltip title="Edit">
+            <IconButton
+              aria-label={`Edit ${data.companyName}`}
+              onClick={() => onEdit(data)}
+            >
+              <EditOutlinedIcon fontSize="small" />
+            </IconButton>
+          </Tooltip>
+          <Tooltip title="Delete">
+            <IconButton
+              aria-label={`Delete ${data.companyName}`}
+              onClick={() => onDelete(data)}
+            >
+              <DeleteOutlinedIcon fontSize="small" />
+            </IconButton>
+          </Tooltip>
+        </Stack>
       </Stack>
     </Paper>
   );

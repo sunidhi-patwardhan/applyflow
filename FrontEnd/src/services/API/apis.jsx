@@ -18,6 +18,25 @@ export const registerUser = (userData) => {
   }
 };
 
+export const forgotPassword = (data) =>
+  httpClient.post("/auth/forgot-password", data);
+
+export const resetPassword = (data) =>
+  httpClient.post("/auth/reset-password", data);
+
+export const getProfile = async () => (await httpClient.get("/profile")).data;
+
+export const updateProfile = async (profile) =>
+  (await httpClient.put("/profile", profile)).data;
+
+export const changePassword = (passwords) =>
+  httpClient.post("/profile/change-password", passwords);
+
+export const deleteAccount = (data) =>
+  httpClient.post("/profile/delete-account", data);
+
+export const sendFeedback = (data) => httpClient.post("/feedback", data);
+
 export const getPortals = async () => {
   try {
     const response = await httpClient.get("/dropdown/portal");
