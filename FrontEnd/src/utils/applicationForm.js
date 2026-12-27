@@ -16,7 +16,6 @@ export const isHttpUrl = (value) => {
   }
 };
 
-// Returns a message per invalid field, or {} when the form is valid.
 export const validateApplication = (formData) => {
   const errors = {};
   for (const [field, label] of Object.entries(REQUIRED_FIELDS)) {

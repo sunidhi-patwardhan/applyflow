@@ -1,14 +1,12 @@
 import { Box } from "@mui/material";
 import { STATUS_COLOR } from "../utils/applications";
 
-// Pie slices from the top: a quarter, half and three quarters of the circle.
 const SLICE = {
   Applied: "M7 7V.75A6.25 6.25 0 0 1 13.25 7Z",
   Technical: "M7 7V.75A6.25 6.25 0 0 1 7 13.25Z",
   HR: "M7 7V.75A6.25 6.25 0 1 1 .75 7Z",
 };
 
-// Shows the stage by shape as well as colour. Always sits beside its name.
 export default function StatusMark({ status, sx }) {
   return (
     <Box

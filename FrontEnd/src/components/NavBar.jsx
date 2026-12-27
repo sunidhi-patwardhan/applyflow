@@ -33,7 +33,6 @@ export default function NavBar({ links = [] }) {
   const { logout } = useAuth();
   const { pathname } = useLocation();
   const user = getCurrentUser();
-  // The login token keeps the old name after an edit, so prefer the profile.
   const { data: profile } = useProfile();
   const { reminders } = useReminders();
   const name = profile

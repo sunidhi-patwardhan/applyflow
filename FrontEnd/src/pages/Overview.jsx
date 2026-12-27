@@ -169,7 +169,6 @@ function LoadingState() {
   );
 }
 
-// Render only while open, so every opening starts with an empty form.
 function AddDialog({ onClose, onAdd }) {
   const [values, setValues] = useState({
     companyName: "",
@@ -251,7 +250,6 @@ export default function Overview() {
     queryKey,
     queryFn: () => fetchOverview(params.get("state")),
     retry: false,
-    // Added applications live only in this cache, so never refetch over them.
     staleTime: Infinity,
   });
 

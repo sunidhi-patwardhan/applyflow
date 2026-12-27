@@ -21,7 +21,6 @@ namespace ApplyFlow_API.Services
             var smtp = _configuration.GetSection("Smtp");
             if (string.IsNullOrWhiteSpace(smtp["Host"]))
             {
-                // The link lets anyone reset the password, so it is only ever logged in development.
                 if (_environment.IsDevelopment())
                     _logger.LogInformation("Development only - password reset link: {Link}", link);
                 else

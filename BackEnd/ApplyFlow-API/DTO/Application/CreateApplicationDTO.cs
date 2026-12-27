@@ -13,7 +13,6 @@ namespace ApplyFlow_API.DTO.Application
         [Required, StringLength(2000)]
         [RegularExpression(@"(?i)https?://\S+", ErrorMessage = "The job link must start with http:// or https://.")]
         public string URL { get; set; } = null!;
-        // Keep in step with STATUS_OPTIONS in FrontEnd/src/utils/applications.js.
         [Required]
         [AllowedValues("Applied", "Technical", "HR", "Offer", "Rejected", "Withdrawn", ErrorMessage = "Choose a valid status.")]
         public string Status { get; set; } = null!;

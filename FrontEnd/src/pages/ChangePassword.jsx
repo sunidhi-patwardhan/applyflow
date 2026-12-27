@@ -42,7 +42,6 @@ export default function ChangePassword() {
     if (Object.keys(newErrors).length > 0) return;
     mutate(formData, {
       onSuccess: ({ data }) => {
-        // The old token stops working once the password changes.
         localStorage.setItem("authToken", data.token);
         setFormData(EMPTY_FORM);
       },

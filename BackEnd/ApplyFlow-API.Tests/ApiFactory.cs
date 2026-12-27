@@ -13,7 +13,6 @@ using System.Text.Json;
 
 namespace ApplyFlow_API.Tests
 {
-    // Runs the real API against an empty in-memory SQLite database, so tests never touch your own data.
     public class ApiFactory : WebApplicationFactory<AuthController>
     {
         public const string Password = "Test1!x";

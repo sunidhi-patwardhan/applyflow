@@ -1,5 +1,3 @@
-// Mock data for the /overview page. Dates are relative to today, so the
-// upcoming interviews never go out of date.
 const daysFromNow = (days, hour = 10, minute = 0) => {
   const date = new Date();
   date.setDate(date.getDate() + days);
@@ -46,8 +44,6 @@ const buildOverview = () => ({
 
 let failNext = true;
 
-// state comes from the address: /overview?state=loading, empty or error.
-// "error" fails every other request, so Try again works.
 export const fetchOverview = async (state) => {
   if (state === "loading") return new Promise(() => {});
   await new Promise((resolve) => setTimeout(resolve, 600));

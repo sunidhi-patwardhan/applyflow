@@ -13,7 +13,6 @@ export default function PasswordField(props) {
       type={visible ? "text" : "password"}
       fullWidth
       required
-      // Edge draws its own eye icon, which would sit next to ours
       sx={{ "& input::-ms-reveal": { display: "none" } }}
       slotProps={{
         input: {

@@ -54,7 +54,6 @@ export const useProfile = () => {
     queryKey: ["profile"],
     queryFn: getProfile,
     staleTime: 5 * 60 * 1000,
-    // The menu also shows on public pages, where nobody may be logged in.
     enabled: Boolean(getCurrentUser()),
   });
 };
@@ -106,7 +105,6 @@ export const useApplications = () => {
     queryKey: ["applications"],
     queryFn: getApplications,
     staleTime: 5 * 60 * 1000,
-    // The menu counts reminders on public pages too, where nobody may be logged in.
     enabled: Boolean(getCurrentUser()),
   });
 };
@@ -114,7 +112,6 @@ export const useApplications = () => {
 export const useReminders = () => {
   const queryClient = useQueryClient();
   const { data: applications = [] } = useApplications();
-  // Kept in the query cache so the page and the menu count update together.
   const { data: followUps } = useQuery({
     queryKey: ["followUps"],
     queryFn: readFollowUps,
@@ -129,7 +126,6 @@ export const useReminders = () => {
 
   return {
     reminders: getReminders(applications, followUps, today),
-    // Returns a function that undoes it.
     setFollowedUp: (id) => {
       save({ ...followUps, [id]: today });
       return () => save(followUps);

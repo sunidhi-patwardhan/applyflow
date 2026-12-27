@@ -31,7 +31,6 @@ const layer = (rotate, sx) => ({
   ...sx,
 });
 
-// The real dashboard components with sample data, laid out like paper on a desk.
 export default function ProductPreview({ showSummary = true }) {
   return (
     <Box

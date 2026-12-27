@@ -18,7 +18,6 @@ import StatusMark from "./StatusMark";
 import { STATUS_OPTIONS } from "../utils/applications";
 
 const formatDate = (date) =>
-  // The time part keeps the date local; a bare date is read as UTC.
   new Date(`${date}T00:00`).toLocaleDateString(undefined, {
     day: "numeric",
     month: "short",

@@ -1,7 +1,5 @@
 import { createTheme } from "@mui/material/styles";
 
-// Cool slate neutrals with a calm blue. Green is for offers and red for
-// rejections, so those colours always mean the same thing.
 const theme = createTheme({
   cssVariables: { colorSchemeSelector: "class" },
   colorSchemes: {
@@ -68,8 +66,6 @@ const theme = createTheme({
   },
 });
 
-// A sheet of paper lying on the desk: light comes from the left, so its shadow
-// falls right. Dark mode has no shadow, the lighter sheet is enough.
 export const sheetSx = {
   border: 1,
   borderColor: "divider",

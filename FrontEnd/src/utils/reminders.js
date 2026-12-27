@@ -6,7 +6,6 @@ const DAY = 24 * 60 * 60 * 1000;
 const daysSince = (date, today) =>
   Math.round((Date.parse(today) - Date.parse(date)) / DAY);
 
-// The local calendar date as yyyy-mm-dd, the format the API uses.
 export const toDateString = (date) =>
   [
     date.getFullYear(),
@@ -14,8 +13,6 @@ export const toDateString = (date) =>
     String(date.getDate()).padStart(2, "0"),
   ].join("-");
 
-// Applications still at "Applied" with no news for a week, longest wait first.
-// followUps maps an application id to the date the user last followed up.
 export const getReminders = (applications, followUps, today) =>
   applications
     .filter((app) => app.status === "Applied")
@@ -33,8 +30,6 @@ export const getReminders = (applications, followUps, today) =>
     )
     .sort((a, b) => b.daysWaiting - a.daysWaiting);
 
-// shortcut: follow-ups are saved in this browser only, move them to the
-// application record when users need them on several devices.
 export const readFollowUps = () => {
   try {
     return JSON.parse(localStorage.getItem(STORAGE_KEY)) ?? {};

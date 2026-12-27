@@ -59,7 +59,6 @@ namespace ApplyFlow_API.Controllers
             var valid = user != null
                 && (await _signInManager.CheckPasswordSignInAsync(user, login.Password, lockoutOnFailure: true)).Succeeded;
 
-            // Same message for an unknown email, a wrong password and a locked account, so callers cannot tell which emails are registered.
             if (!valid)
                 return Unauthorized(new { message = "Invalid email or password. After 5 wrong tries, wait 5 minutes before trying again." });
             return Ok(new { token = _tokens.Create(user!) });
@@ -74,10 +73,7 @@ namespace ApplyFlow_API.Controllers
             {
                 var token = await _userManager.GeneratePasswordResetTokenAsync(user);
 
-                // The link must never be returned in the response.
-                // The values follow '#', so browsers never send them to a server or write them to access logs.
                 var link = $"{_configuration["CORS:AllowedOrigins:0"]}/reset-password#email={Uri.EscapeDataString(user.Email!)}&token={Uri.EscapeDataString(token)}";
-                // Not awaited: waiting for the mail server would show callers which emails are registered.
                 _ = _email.SendPasswordResetAsync(user.Email!, link);
             }
 
@@ -90,7 +86,6 @@ namespace ApplyFlow_API.Controllers
         {
             var user = await _userManager.FindByEmailAsync(reset.Email);
 
-            // Same message for an unknown email and a bad token, so callers cannot tell which emails are registered.
             const string invalidLink = "This reset link is invalid or has expired. Please request a new one.";
             if (user == null)
                 return BadRequest(new { message = invalidLink });

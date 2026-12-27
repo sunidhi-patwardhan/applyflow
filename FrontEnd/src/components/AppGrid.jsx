@@ -51,7 +51,6 @@ export default function AppGrid() {
   const [filters, setFilters] = useState(NO_FILTERS);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
-  // "application" is kept while a dialog closes, so its text does not flicker.
   const [dialog, setDialog] = useState({ type: "", application: null });
   const [toast, setToast] = useState({ open: false });
   const toolbarRef = useRef(null);
@@ -63,7 +62,6 @@ export default function AppGrid() {
 
   const applications = data ?? [];
   const isBoard = view === "board";
-  // The board already has a column per status, so the status filter is hidden.
   const rows = filterApplications(
     applications,
     isBoard ? { ...filters, status: "" } : filters,
@@ -85,14 +83,11 @@ export default function AppGrid() {
     setPage(0);
   };
 
-  // Clicking the selected figure again clears it. The board ignores the status
-  // filter, so this always shows the cards.
   const handleSummarySelect = (status) => {
     const isSelected = !isBoard && filters.status === status;
     setFilters({ ...filters, status: isSelected ? "" : status });
     setPage(0);
     setView("cards");
-    // On a phone the cards sit below the fold, so bring them into view.
     if (window.innerWidth < 900) toolbarRef.current.scrollIntoView();
   };
 

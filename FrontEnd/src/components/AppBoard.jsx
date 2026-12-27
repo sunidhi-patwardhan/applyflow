@@ -3,8 +3,6 @@ import { useState } from "react";
 import StatusMark from "./StatusMark";
 import { STATUS_OPTIONS } from "../utils/applications";
 
-// Dragging is a mouse shortcut; the status menu on each card does the same job
-// for keyboard and touch.
 export default function AppBoard({ applications, renderCard, onStatusChange }) {
   const [dragOver, setDragOver] = useState("");
 

@@ -64,7 +64,6 @@ namespace ApplyFlow_API.Controllers
                 return Unauthorized();
 
             var result = await _userManager.ChangePasswordAsync(user, change.CurrentPassword, change.NewPassword);
-            // The change logs every device out, so give this one a new token.
             return result.Succeeded ? Ok(new { token = _tokens.Create(user) }) : Failed(result);
         }
 
@@ -78,7 +77,6 @@ namespace ApplyFlow_API.Controllers
             if (!await _userManager.CheckPasswordAsync(user, delete.Password))
                 return BadRequest(new { message = "Your password is incorrect." });
 
-            // The database also deletes the user's applications and feedback (cascade delete).
             var result = await _userManager.DeleteAsync(user);
             return result.Succeeded ? NoContent() : Failed(result);
         }
@@ -90,7 +88,6 @@ namespace ApplyFlow_API.Controllers
             return BadRequest(new { message = string.Join(" ", errors) });
         }
 
-        // Never return the User itself: it also holds the password hash.
         private static object ToResponse(User user) => new
         {
             user.Email,

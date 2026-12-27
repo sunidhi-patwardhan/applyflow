@@ -16,7 +16,6 @@ export const STATUS_COLOR = {
   Withdrawn: "text.secondary",
 };
 
-// A filter that covers every status still waiting for a decision.
 export const IN_PROGRESS = "In progress";
 const isInProgress = (status) => ["Applied", "Technical", "HR"].includes(status);
 
@@ -28,7 +27,6 @@ export const countByStatus = (applications) =>
     ]),
   );
 
-// Dates are ISO strings (yyyy-mm-dd), so they sort correctly as text.
 const SORTERS = {
   newest: (a, b) => b.applyDate.localeCompare(a.applyDate),
   oldest: (a, b) => a.applyDate.localeCompare(b.applyDate),

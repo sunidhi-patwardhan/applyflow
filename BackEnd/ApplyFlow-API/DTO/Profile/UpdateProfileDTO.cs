@@ -16,7 +16,6 @@ namespace ApplyFlow_API.DTO.Profile
         public string? JobTitle { get; set; }
         [Url, MaxLength(300)]
         public string? LinkedInUrl { get; set; }
-        // A small JPEG as a data URL. The website shrinks pictures before sending them.
         [MaxLength(200_000)]
         public string? ProfilePicture { get; set; }
     }

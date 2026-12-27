@@ -11,7 +11,6 @@ import { countByStatus, IN_PROGRESS, STATUS_COLOR } from "../utils/applications"
 
 const BAR_HEIGHT = 88;
 
-// Sized by its own width, not the screen: the landing page shows it smaller.
 const MEDIUM = "@container (min-width: 480px)";
 const WIDE = "@container (min-width: 800px)";
 
@@ -27,7 +26,6 @@ const itemSx = {
   textAlign: "left",
 };
 
-// A filter button, or plain content where there is nothing to filter.
 function Item({ filter, selected, onSelect, children, ...props }) {
   if (!onSelect) {
     return (
@@ -55,7 +53,6 @@ function Item({ filter, selected, onSelect, children, ...props }) {
   );
 }
 
-// With onSelect, each figure and bar filters the list by its status.
 export default function DashboardSummary({ applications, selected, onSelect }) {
   const counts = countByStatus(applications);
   const total = applications.length;

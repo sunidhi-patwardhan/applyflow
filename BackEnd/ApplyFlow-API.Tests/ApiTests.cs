@@ -78,7 +78,6 @@ namespace ApplyFlow_API.Tests
             var locked = await Login(client, "locked@x.test");
             var unknown = await Login(client, "nobody@x.test");
             Assert.Equal(HttpStatusCode.Unauthorized, locked.StatusCode);
-            // Both look the same, so nobody can find out which emails are registered.
             Assert.Equal(await unknown.Content.ReadAsStringAsync(), await locked.Content.ReadAsStringAsync());
         }
 
@@ -189,7 +188,6 @@ namespace ApplyFlow_API.Tests
             Assert.Equal(HttpStatusCode.OK, (await Login(client, "forgot@x.test", "Next1!x")).StatusCode);
         }
 
-        // The smallest mail server that accepts one message, and returns its decoded text.
         private static async Task<string> ReceiveEmail(TcpListener server)
         {
             using var connection = await server.AcceptTcpClientAsync();
@@ -209,7 +207,6 @@ namespace ApplyFlow_API.Tests
                 while (await reader.ReadLineAsync() is { } text && text != ".")
                     message.AppendLine(text);
                 await writer.WriteLineAsync("250 ok");
-                // Undo quoted-printable: soft line breaks, encoded line breaks and =3D.
                 return message.ToString().Replace("=\r\n", "").Replace("=0D=0A", "\r\n").Replace("=3D", "=");
             }
             return "";

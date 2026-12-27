@@ -58,7 +58,6 @@ function DetailsForm({ profile }) {
 
   const handlePicture = async (event) => {
     const [file] = event.target.files;
-    // Lets the same file be picked again after it is removed.
     event.target.value = "";
     if (!file) return;
     try {
@@ -78,7 +77,6 @@ function DetailsForm({ profile }) {
     setErrors(newErrors);
     if (Object.keys(newErrors).length > 0) return;
 
-    // The server expects null, not an empty text, for details left blank.
     mutate({
       ...Object.fromEntries(
         TEXT_FIELDS.map((name) => [name, formData[name].trim() || null]),
@@ -120,7 +118,6 @@ function DetailsForm({ profile }) {
                   type="file"
                   accept="image/*"
                   onChange={handlePicture}
-                  // Hidden from view but still reachable with the keyboard.
                   sx={{
                     position: "absolute",
                     inset: 0,

@@ -2,7 +2,6 @@ import { isHttpUrl } from "./applicationForm.js";
 
 const PICTURE_SIZE = 256;
 
-// Returns a message per invalid field, or {} when the form is valid.
 export const validateProfile = ({
   firstName,
   lastName,
@@ -21,15 +20,12 @@ export const validateProfile = ({
   return errors;
 };
 
-// Crops the picture to a small square JPEG, so it can be saved with the profile.
-// Rejects when the file is not an image the browser can read.
 export const resizePicture = async (file) => {
   const image = await createImageBitmap(file);
   const side = Math.min(image.width, image.height);
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = PICTURE_SIZE;
   const context = canvas.getContext("2d");
-  // JPEG has no transparency; without this, see-through areas turn black.
   context.fillStyle = "#fff";
   context.fillRect(0, 0, PICTURE_SIZE, PICTURE_SIZE);
   context.drawImage(

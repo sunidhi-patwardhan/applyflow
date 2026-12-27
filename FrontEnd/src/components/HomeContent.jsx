@@ -32,7 +32,6 @@ const FEATURES = [
   },
 ];
 
-// The same application at each step, so the card itself shows what changes.
 const STEPS = [
   {
     title: "Add a job",

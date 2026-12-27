@@ -56,7 +56,6 @@ builder.Services.AddAuthentication(options =>
         };
         options.Events = new JwtBearerEvents
         {
-            // Refuse tokens of deleted users, and tokens from before the last password change.
             OnTokenValidated = async context =>
             {
                 var users = context.HttpContext.RequestServices.GetRequiredService<UserManager<User>>();
@@ -73,7 +72,6 @@ builder.Services.AddRateLimiter(options =>
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
     options.OnRejected = async (context, cancellationToken) =>
         await context.HttpContext.Response.WriteAsJsonAsync(new { message = "Too many attempts. Please wait a minute and try again." }, cancellationToken);
-    // shortcut: counts per IP address in memory, add forwarded headers behind a proxy and a shared store for several servers.
     options.AddPolicy("sensitive", context => RateLimitPartition.GetFixedWindowLimiter(
         context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions
@@ -90,7 +88,6 @@ builder.Services.AddCors(options => options.AddPolicy("AllowSpecificOrigins", po
 
 var app = builder.Build();
 
-// Migrations also add the starting roles and sources. Elsewhere, run them as a separate deployment step.
 if (app.Environment.IsDevelopment())
 {
     if (usesTemporaryKey)
@@ -100,7 +97,6 @@ if (app.Environment.IsDevelopment())
 }
 
 // Configure the HTTP request pipeline.
-// Also writes the exception to the log.
 app.UseExceptionHandler(error => error.Run(context =>
     context.Response.WriteAsJsonAsync(new { message = "Something went wrong. Please try again." })));
 

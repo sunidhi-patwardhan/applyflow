@@ -13,7 +13,6 @@ namespace ApplyFlow_API.Models
         public string? JobTitle { get; set; }
         [MaxLength(300)]
         public string? LinkedInUrl { get; set; }
-        // shortcut: pictures (about 20 KB each) live in the user row, move them to file storage if they get bigger.
         public string? ProfilePicture { get; set; }
     }
 }

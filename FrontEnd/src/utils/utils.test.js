@@ -70,7 +70,6 @@ test("reminds about applications with no reply for a week", () => {
   assert.equal(toDateString(new Date(2026, 0, 5, 23, 59)), "2026-01-05");
 });
 
-// The same claim names the API puts in its tokens.
 const CLAIM = "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/";
 const token = (claims) =>
   `x.${Buffer.from(JSON.stringify(claims)).toString("base64url")}.x`;

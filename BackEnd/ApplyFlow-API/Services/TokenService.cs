@@ -8,7 +8,6 @@ namespace ApplyFlow_API.Services
 {
     public class TokenService
     {
-        // Identity changes a user's security stamp with their password, so older tokens stop matching.
         public const string StampClaim = "stamp";
         private readonly IConfiguration _configuration;
 

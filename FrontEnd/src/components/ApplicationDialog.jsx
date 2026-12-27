@@ -20,10 +20,8 @@ import {
 import { getRequestError, validateApplication } from "../utils/applicationForm";
 import { STATUS_OPTIONS } from "../utils/applications";
 
-// en-CA formats a local date as yyyy-mm-dd, which date inputs need
 const today = () => new Date().toLocaleDateString("en-CA");
 
-// Mounted each time the dialog opens, so it always starts from fresh values.
 function ApplicationForm({ application, mutation, onClose, onSaved }) {
   const [formData, setFormData] = useState({
     companyName: application?.companyName ?? "",
@@ -200,7 +198,6 @@ export default function ApplicationDialog({
   const mutation = application ? update : create;
 
   const handleClose = (event, reason) => {
-    // A stray click outside must not throw away a half-filled form.
     if (mutation.isPending || reason === "backdropClick") return;
     onClose();
   };

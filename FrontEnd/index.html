@@ -29,8 +29,6 @@
   </head>
   <body>
     <script>
-      // Set dark mode before the first paint, so the page does not flash light.
-      // MUI saves the choice under "mui-mode" and takes over once React loads.
       const mode = localStorage.getItem("mui-mode") || "system";
       const prefersDark = matchMedia("(prefers-color-scheme: dark)").matches;
       document.documentElement.classList.add(

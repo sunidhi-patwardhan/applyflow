@@ -7,11 +7,8 @@ export const getInitials = (name) =>
     .join("")
     .toUpperCase();
 
-// ASP.NET Core writes claims into the token under these long names.
 const CLAIM = "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/";
 
-// Reads the display details out of a login token. Returns null when the token is
-// missing, malformed or expired. The server still verifies every request.
 export const readToken = (token) => {
   try {
     const base64 = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
